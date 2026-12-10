@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wild Market ₦ (play money)</title>
+<script src="https://lagoslife.app/sdk/vatar-games-v1.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--tx:#14151a;--mut:#6b6f7a;--up:#0a9d5c;--dn:#d6334a;--ac:#4f46e5;--bd:#dcdde3;--cv:#fbfbfd;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f13;--card:#1a1b22;--tx:#eceef4;--mut:#9094a3;--up:#27d17f;--dn:#ff5470;--ac:#7c83ff;--bd:#2c2e38;--cv:#12131a}}
+:root[data-theme="dark"]{--bg:#0e0f13;--card:#1a1b22;--tx:#eceef4;--mut:#9094a3;--up:#27d17f;--dn:#ff5470;--ac:#7c83ff;--bd:#2c2e38;--cv:#12131a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px;max-width:560px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:10px}
+canvas{width:100%;display:block;background:var(--cv);border-radius:10px}
+.price{font-size:28px;font-weight:800;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.price small{font-size:13px;font-weight:600;color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{flex:1;min-width:48px;padding:10px 4px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;font-weight:700}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:18px;font-weight:700}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;padding:15px 4px;border:0;border-radius:12px;font-size:16px;font-weight:800;color:#fff}
+.b{background:var(--up)}.s{background:var(--dn)}.c{background:var(--mut)}
+button:disabled{opacity:.35}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:var(--mut)}
+.stats b{display:block;color:var(--tx);font-size:16px}
+.hint{color:var(--mut);font-size:13px;margin:6px 2px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:var(--mut)}
+.top b{display:block;color:var(--tx);font-size:21px;font-weight:800;margin-top:2px}
+textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;font-family:inherit;resize:vertical;min-height:70px}
+#nreply{margin-top:10px;font-size:15px;line-height:1.4;white-space:pre-wrap}
+#nimpact{margin-top:6px;font-size:13px;color:var(--mut);line-height:1.4}
+#nbadge{display:none;margin-top:10px;font-weight:800;font-size:14px;color:var(--ac)}
+#nbarw{display:none;height:6px;border-radius:3px;background:var(--bd);margin-top:6px;overflow:hidden}
+#nbar{height:100%;background:var(--ac);width:0}
+#livepl{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);text-align:center;font-size:20px;font-weight:800}
+[hidden]{display:none!important}
+#tutb{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;gap:8px;margin-bottom:10px}
+.nav button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;font-weight:700}
+.nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.tx:last-child{border-bottom:0}
+.tx .l{font-size:14px;font-weight:600}.tx small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+.tx .a{text-align:right;font-weight:800;font-size:15px;white-space:nowrap}
+#gmsg{margin-top:12px;font-size:14px;color:var(--mut);min-height:20px}
+#sig{margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);font-size:14px;line-height:1.5;white-space:pre-line}
+#msg{min-height:20px;font-weight:700;margin-top:8px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="tutb" hidden><div class="card" style="max-width:500px;width:calc(100% - 20px);margin:0">
+  <div id="tpg" class="hint"></div><h3 id="ttl" style="margin:6px 0"></h3>
+  <div id="tbd" style="white-space:pre-line;font-size:15px;line-height:1.5;max-height:52vh;overflow:auto"></div>
+  <div class="row"><button class="c" id="tbk">Back</button><button class="b" id="tnx" style="background:var(--ac)">Next</button></div></div></div>
+<div id="app">
+<div class="card top">
+  <div>Balance<b id="bal"></b></div>
+  <div>Total equity<b id="eq"></b></div>
+  <div>Position<b id="pos">None</b></div>
+  <div>Profit/Loss<b id="pnl"></b></div>
+</div>
+
+<div class="hint" id="who" style="margin:0 2px 8px;text-align:center;font-weight:700">🎮 Play money only. No real money is used or paid out.</div>
+<div class="nav"><button id="ntrade" class="on">Trade</button><button id="nduel">Duel</button><button id="nshop">Shop</button><button id="nhist">History</button></div>
+<div id="vtrade">
+<div class="card">
+  <div class="price"><span id="px">₦1,500.00</span><small id="reg">…</small></div>
+  <canvas id="m" width="360" height="340"></canvas>
+  <div id="sig"></div>
+</div>
+
+<div class="card">
+  <label>Leverage</label>
+  <div class="chips" id="lev"></div>
+  <label>Amount to put in (₦)</label>
+  <input id="amt" type="number" inputmode="numeric" value="10000" min="100">
+  <div class="chips" style="margin-top:6px" id="pct"></div>
+  <div class="row">
+    <button class="b" id="long">LONG ▲</button>
+    <button class="s" id="short">SHORT ▼</button>
+  </div>
+  <div id="livepl"></div>
+  <div class="row"><button class="c" id="close">CLOSE ALL POSITIONS</button></div>
+  <div id="msg"></div>
+</div>
+
+<div class="card">
+  <div class="stats">
+    <div>Entry price<b id="ent">-</b></div>
+    <div>Liquidation price<b id="liq">-</b></div>
+  </div>
+  
+  <p class="hint">Fake naira, fake market. Higher leverage means bigger wins and losses. If the price hits your liquidation price you lose your whole amount.</p>
+</div>
+
+</div>
+<div id="vshop" hidden>
+  <div class="card">
+    <h3 style="margin:0 0 6px">💰 Top up your balance</h3>
+    <p class="hint">Get <b>₦10,000,000</b> of play money for <b>₦100</b> real money, paid through Vatar’s secure checkout. It is play money only: it can’t be withdrawn or cashed out, and you never have to buy anything to play.</p>
+    <div class="row"><button class="b" id="buy" style="background:var(--ac)">BUY ₦10,000,000 FOR ₦100</button></div>
+    <div id="smsg" class="hint"></div>
+  </div>
+</div>
+<div id="vduel" hidden>
+  <div class="card" id="dstart">
+    <h3 style="margin:0 0 6px">⚔️ Trading duel</h3>
+    <p class="hint">60 seconds. Both sides get the exact same market and ₦100,000 of duel cash. Whoever ends with more wins. Beat the bot to earn ₦10,000 play money.</p>
+    <div class="row"><button class="b" id="dbot" style="background:var(--ac)">DUEL THE BOT</button></div>
+    <div class="row"><button class="c" id="dnew">CHALLENGE A FRIEND (NEW CODE)</button></div>
+    <label>Or play a friend’s code</label><input id="dcode" maxlength="12" placeholder="e.g. K7M2QX" style="text-transform:uppercase">
+    <div class="row"><button class="c" id="dgo">PLAY THIS CODE</button></div>
+    <div id="dmsg" class="hint"></div>
+  </div>
+  <div class="card" id="dplay" hidden>
+    <div class="stats"><div>Time left<b id="dt">60s</b></div><div>Code<b id="dc"></b></div><div>You<b id="dy"></b></div><div>Bot<b id="db"></b></div></div>
+    <canvas id="dcv" width="360" height="280" style="margin-top:10px"></canvas>
+    <div class="chips" id="dlv" style="margin-top:8px"></div>
+    <div class="row"><button class="b" id="dl">LONG ▲</button><button class="s" id="ds">SHORT ▼</button></div>
+    <div class="row"><button class="c" id="dcl">CLOSE POSITION</button></div>
+    <div id="dpos" class="hint"></div>
+    <div id="dres" style="white-space:pre-line;font-weight:700;margin-top:8px"></div>
+    <div id="dfr" hidden><label>Paste your friend’s result code</label><input id="dopp" placeholder="e.g. K7M2QX-105688"><div class="row"><button class="c" id="dcmp">COMPARE</button></div></div>
+    <div class="row"><button class="c" id="dback" hidden>BACK</button></div>
+  </div>
+</div>
+<div id="vhist" hidden>
+  <div class="card">
+    <div class="stats">
+      <div>Saved balance<b id="hbal"></b></div>
+      <div>Total realized<b id="hreal"></b></div>
+      <div>Trades closed<b id="hcnt">0</b></div>
+      <div>Win rate<b id="hwin">-</b></div>
+    </div>
+    <p class="hint" id="hnote"></p>
+    <div class="row"><button class="c" id="how" style="padding:10px">How to play</button></div>
+  </div>
+  <div class="card"><div id="hlist"></div></div>
+  <div class="card" id="lbc" hidden><div class="row" style="margin-top:0"><b>Leaderboard</b><button class="c" id="lbr" style="flex:0 0 auto;padding:8px 14px">Refresh</button></div><div id="lbl" class="hint">Tap Refresh.</div></div>
+</div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var css=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
+var START=100000,BASE=1500;
+var news={end:0,drift:0,vol:0};
+
+/* ---- seeded pseudo-random generator, seed from clock + crypto ---- */
+var seed=(Date.now()^(Math.random()*4294967296))>>>0;
+try{var a=new Uint32Array(1);crypto.getRandomValues(a);seed^=a[0]}catch(e){}
+function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function randn(){var u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*rnd())}
+
+/* ---- market engine: regimes, fat tails, jumps, random candle lengths ---- */
+var REG=[
+ {n:'Calm',vol:.004,dr:0},
+ {n:'Pumping',vol:.012,dr:.006},
+ {n:'Dumping',vol:.012,dr:-.006},
+ {n:'Chaos',vol:.03,dr:0},
+ {n:'Choppy',vol:.016,dr:0},
+ {n:'Squeeze',vol:.022,dr:.012},
+ {n:'Steady rise',vol:.0015,dr:.003,st:1},
+ {n:'Steady drop',vol:.0015,dr:-.003,st:1},
+ {n:'Steady rise',vol:.0015,dr:.003,st:1},
+ {n:'Steady drop',vol:.0015,dr:-.003,st:1}
+];
+function pickReg(){
+  var r=rnd();
+  if(r<.16)return{n:'Sudden drop',vol:.012,dr:-(.015+rnd()*.02),len:6+Math.floor(rnd()*14)};
+  if(r<.32)return{n:'Sudden rise',vol:.012,dr:.015+rnd()*.02,len:6+Math.floor(rnd()*14)};
+  if(r<.5)return{n:'Random',vol:.003+rnd()*.03,dr:(rnd()-.5)*.016,jp:.03+rnd()*.08,len:20+Math.floor(rnd()*80)};
+  if(r<.66)return{n:'Steady + spikes',vol:.0015,dr:(rnd()<.5?1:-1)*.003,st:1,jp:.04+rnd()*.05,len:60+Math.floor(rnd()*90)};
+  return REG[Math.floor(rnd()*REG.length)];
+}
+var reg=REG[0],regLeft=30,price=BASE,candles=[],cur=null,ticks=0,tpc=6,MAXC=36,mom=0,lastMove=0;
+function newCandle(){cur={o:price,h:price,l:price,c:price};candles.push(cur);if(candles.length>MAXC)candles.shift();ticks=0;tpc=3+Math.floor(rnd()*9)}
+function tickPrice(){
+  if(--regLeft<=0){reg=pickReg();regLeft=reg.len||((reg.st?60:12)+Math.floor(rnd()*90));
+    if(reg.n=='Squeeze'&&rnd()<.5)reg={n:'Squeeze',vol:.022,dr:-.012}}
+  var sig=reg.st?reg.vol*(0.7+rnd()*.6):reg.vol*(0.4+rnd()*1.4)*(1+Math.abs(lastMove)*12);
+  var shock=randn()*(rnd()<.2?randn():1);
+  mom=mom*(0.6+rnd()*.35)+randn()*.003;
+  var mv=reg.dr*(reg.st?0.85+rnd()*.3:rnd()*1.6)+(reg.st?0:mom)+shock*sig;
+  if(rnd()<(reg.jp!=null?reg.jp:(reg.st?0:.05)))mv+=(rnd()<.5?-1:1)*(.03+rnd()*.08);
+  if(!reg.st)mv-=0.004*Math.log(price/BASE)*rnd();
+  if(Date.now()<news.end){var fr=(news.end-Date.now())/60000;mv+=news.drift*(.4+.6*fr)+randn()*news.vol*.006}
+  mv=Math.max(-.2,Math.min(.2,mv));
+  lastMove=mv;price=Math.max(50,price*(1+mv));
+  cur.c=price;cur.h=Math.max(cur.h,price);cur.l=Math.min(cur.l,price);
+  if(++ticks>=tpc)newCandle();
+}
+newCandle();
+
+/* ---- trading ---- */
+var bal=START,pos=null,lev=10,realized=0;
+function f(n){return(n<0?'-':'')+'₦'+Math.abs(n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function pnlNow(){return pos?pos.dir*pos.size*(price/pos.entry-1):0}
+function say(t,c){$('msg').textContent=t;$('msg').style.color=c||css('--tx')}
+function open(dir){
+  if(pos)return say('Close your current position first.',css('--dn'));
+  var a=Math.floor(+$('amt').value||0);
+  if(a<100)return say('Minimum amount is ₦100.',css('--dn'));
+  if(a>bal)return say('Not enough balance.',css('--dn'));
+  bal-=a;pos={dir:dir,margin:a,lev:lev,size:a*lev,entry:price};
+  say((dir>0?'Long':'Short')+' opened at '+lev+'x with '+f(a),css('--mut'));
+  log('open',(dir>0?'Long':'Short')+' '+lev+'x opened with '+f(a),0);
+}
+function closePos(){
+  if(!pos)return;var p=pnlNow();realized+=p;bal+=Math.max(0,pos.margin+p);
+  say('Closed: '+(p>=0?'+':'')+f(p),p>=0?css('--up'):css('--dn'));log('close',(pos.dir>0?'Long':'Short')+' '+pos.lev+'x closed',p);pos=null;
+}
+function checkLiq(){
+  if(pos&&pnlNow()<=-pos.margin){realized-=pos.margin;say('LIQUIDATED! You lost '+f(pos.margin),css('--dn'));log('liq',(pos.dir>0?'Long':'Short')+' '+pos.lev+'x liquidated',-pos.margin);pos=null}
+}
+$('long').onclick=function(){open(1)};
+$('short').onclick=function(){open(-1)};
+$('close').onclick=closePos;
+
+[1,2,5,10,25,50,100].forEach(function(x){
+  var b=document.createElement('button');b.textContent=x+'x';b.onclick=function(){lev=x;mark()};b.dataset.v=x;$('lev').appendChild(b)});
+function mark(){[].forEach.call($('lev').children,function(b){b.classList.toggle('on',+b.dataset.v==lev)})}
+mark();
+[['25%',.25],['50%',.5],['100%',1]].forEach(function(p){
+  var b=document.createElement('button');b.textContent=p[0];b.onclick=function(){$('amt').value=Math.floor(bal*p[1])};$('pct').appendChild(b)});
+
+function ui(){
+  var p=pnlNow(),eq=bal+(pos?pos.margin+p:0);
+  $('px').textContent=f(price);$('px').style.color=cur.c>=cur.o?css('--up'):css('--dn');
+  $('reg').textContent=reg.n;
+  $('bal').textContent=f(bal);$('eq').textContent=f(eq);
+  $('pos').textContent=pos?(pos.dir>0?'LONG ':'SHORT ')+pos.lev+'x':'None';
+  $('pnl').textContent=pos?(p>=0?'+':'')+f(p):'-';$('pnl').style.color=p>=0?css('--up'):css('--dn');
+  var lp2=$('livepl'),v=pos?p:realized;
+  lp2.textContent=pos?('Live P/L: '+(p>=0?'+':'')+f(p)+' ('+(p>=0?'+':'')+(p/pos.margin*100).toFixed(1)+'%)'):('No open position · Total realized: '+(realized>=0?'+':'')+f(realized));
+  lp2.style.color=v>0?css('--up'):v<0?css('--dn'):css('--tx');
+  $('ent').textContent=pos?f(pos.entry):'-';
+  $('liq').textContent=pos?f(liqPrice()):'-';
+  $('long').disabled=$('short').disabled=!!pos;$('close').disabled=!pos;
+}
+function liqPrice(){return pos.entry*(1-pos.dir/pos.lev)}
+
+/* ---- chart ---- */
+var m=$('m'),mx=m.getContext('2d'),MW=360,MH=340;
+var dpr=Math.min(window.devicePixelRatio||1,3);
+m.width=MW*dpr;m.height=MH*dpr;mx.scale(dpr,dpr);
+function draw(){
+  mx.clearRect(0,0,MW,MH);
+  var hi=-1e9,lo=1e9;
+  candles.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l)});
+  var lp=pos?liqPrice():null;
+  var pad=(hi-lo)*0.08+5;hi+=pad;lo-=pad;
+  var top=10,bot=MH-10,cw=MW/MAXC;
+  var Y=function(v){return top+(hi-v)/(hi-lo)*(bot-top)};
+  var up=css('--up'),dn=css('--dn');
+  mx.strokeStyle=css('--bd');mx.lineWidth=1;
+  for(var i=1;i<5;i++){var y=top+i*(bot-top)/5;mx.beginPath();mx.moveTo(0,y);mx.lineTo(MW,y);mx.stroke()}
+  candles.forEach(function(c,i){
+    var x=i*cw+cw/2,col=c.c>=c.o?up:dn;
+    mx.strokeStyle=col;mx.fillStyle=col;mx.lineWidth=1.5;
+    mx.beginPath();mx.moveTo(x,Y(c.h));mx.lineTo(x,Y(c.l));mx.stroke();
+    var a=Y(c.o),b=Y(c.c);mx.fillRect(x-cw*0.35,Math.min(a,b),cw*0.7,Math.max(2,Math.abs(a-b)));
+  });
+  function line(v,col,dash,lab){mx.setLineDash(dash);mx.strokeStyle=col;mx.lineWidth=1;mx.beginPath();var yy=Math.max(top+2,Math.min(bot-2,Y(v)));mx.moveTo(0,yy);mx.lineTo(MW,yy);mx.stroke();mx.setLineDash([]);
+    if(lab){mx.fillStyle=col;mx.font='bold 11px system-ui';mx.textAlign='right';mx.fillText(lab+(Y(v)<top?' ↑':Y(v)>bot?' ↓':''),MW-4,yy-3)}}
+  line(price,css('--mut'),[4,4]);
+  if(pos){line(pos.entry,css('--ac'),[6,3],'ENTRY');line(lp,dn,[2,3],'LIQ')}
+  mx.fillStyle=css('--mut');mx.font='11px system-ui';mx.textAlign='left';
+  mx.fillText(f(hi),4,top+10);mx.fillText(f(lo),4,bot-3);
+}
+var db=null,uid=null,tx=[],saveNote='Guest mode: nothing is saved.';
+var sess=null,sessAt=0,sv=1,tut=0,wchain=Promise.resolve(),guest=true;
+function getSess(){if(sess&&Date.now()-sessAt<600000)return Promise.resolve(sess);return Vatar.session().then(function(r){sess=r.session;sessAt=Date.now();return sess})}
+function api(a,b){return getSess().then(function(t){b.session=t;return fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function snap(){return{bal:bal+(pos?pos.margin:0),realized:realized,tx:tx.slice(0,200),tut:tut,v:sv}}
+function apply(x){bal=+x.bal;realized=+x.realized||0;tx=Array.isArray(x.tx)?x.tx:[];tut=x.tut?1:0;sv=x.v||1;pos=null}
+function save(){
+  if(guest)return;
+  wchain=wchain.then(function(){return api('save',{state:snap()})}).then(function(j){
+    if(j._s===409&&j.state){apply(j.state);saveNote='Synced from the server.';ui()}
+    else if(j.v){sv=j.v;saveNote='Saved to the server ✓'}else saveNote='Could not save. Check your connection.';
+    renderHist()},function(){saveNote='Could not reach the server.';renderHist()});
+}
+function log(k,l,a){tx.unshift({t:Date.now(),k:k,l:l,a:a,b:bal});if(tx.length>300)tx.length=300;save();renderHist();if(k==='close'||k==='liq')lbSubmit()}
+function when(t){return new Date(t).toLocaleString('en-NG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function renderHist(){
+  var tot=bal+(pos?pos.margin:0),cl=tx.filter(function(x){return x.k=='close'||x.k=='liq'}),w=cl.filter(function(x){return x.a>0}).length;
+  $('hbal').textContent=f(tot);
+  $('hreal').textContent=(realized>=0?'+':'')+f(realized);$('hreal').style.color=realized>0?css('--up'):realized<0?css('--dn'):css('--tx');
+  $('hcnt').textContent=cl.length;$('hwin').textContent=cl.length?Math.round(w/cl.length*100)+'%':'-';
+  $('hnote').textContent=saveNote+' If you close the page with a trade open, your amount is returned without profit or loss.';
+  var el=$('hlist');el.textContent='';
+  if(!tx.length){el.textContent='No transactions yet.';el.style.color=css('--mut');return}
+  tx.forEach(function(x){
+    var r=document.createElement('div');r.className='tx';
+    var l=document.createElement('div');l.className='l';l.textContent=x.l;
+    var sm=document.createElement('small');sm.textContent=when(x.t);l.appendChild(sm);
+    var a=document.createElement('div');a.className='a';
+    a.textContent=x.a?((x.a>0?'+':'')+f(x.a)):'-';a.style.color=x.a>0?css('--up'):x.a<0?css('--dn'):css('--mut');
+    var sb=document.createElement('small');sb.textContent='Balance '+f(x.b);a.appendChild(sb);
+    r.appendChild(l);r.appendChild(a);el.appendChild(r);
+  });
+}
+function view(n){n=n===true?'hist':(n===false||!n)?'trade':n;
+  ['trade','hist','duel','shop'].forEach(function(k){var el=$('v'+k);if(el)el.hidden=n!==k;var nb=$('n'+k);if(nb)nb.classList.toggle('on',n===k)});
+  if(n==='hist')renderHist()}
+$('ntrade').onclick=function(){view('trade')};$('nhist').onclick=function(){view('hist')};$('nduel').onclick=function(){view('duel')};$('nshop').onclick=function(){view('shop')};
+function enter(){ui();renderHist()}
+function gmsg(t){$('gmsg').textContent=t}
+var profile='player';
+function boot(st){
+  if(st)apply(st);else{bal=START;realized=0;tx=[{t:Date.now(),k:'start',l:'Started with ₦100,000 play money',a:START,b:START}]}
+  enter();if(!tut)showTut();
+}
+var minStart=Date.now(),minPx=price,lastMin=null;
+function sgn(x){return(x>=0?'+':'')+x.toFixed(1)+'%'}
+function sigTick(){
+  var now=Date.now();
+  if(now-minStart>=60000){var pc=(price/minPx-1)*100;lastMin={pct:pc,rec:pc>=1.5?'LONG':pc<=-1.5?'SHORT':'WAIT'};minStart=now;minPx=price}
+  var live=(price/minPx-1)*100,left=Math.max(0,Math.ceil((60000-(now-minStart))/1000));
+  var t='⏱ This minute so far: '+sgn(live)+' ('+left+'s left)';
+  if(lastMin)t+='\nLast minute: '+(lastMin.pct>=0?'▲ ':'▼ ')+sgn(lastMin.pct)+' → signal: '+lastMin.rec;
+  else t+='\nFirst signal arrives when this minute ends.';
+  $('sig').textContent=t+'\nBased only on the last minute’s move. Trends can flip fast.';
+}
+setInterval(function(){if(paused)return;tickPrice();checkLiq();ui();sigTick()},1100);
+(function loop(){draw();requestAnimationFrame(loop)})();
+ui();
+/* ---- trading duel: same seeded market for everyone, 60 seconds ---- */
+var NT=540,DM=[[.004,0],[.0015,.003],[.0015,-.003],[.03,0],[.012,.025,10],[.012,-.025,10],[.016,0],[.002,.003,0,1]],DL=[1,2,5,10,25,50],dlev=5,D=null,dp=null,db=null,dtm=null;
+function hs(t){var h=1779033703^t.length;for(var i=0;i<t.length;i++){h=Math.imul(h^t.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
+function mkr(c){var a=hs(c),t;return function(){a=a+0x6D2B79F5|0;t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mkpath(c){var r=mkr(c),p=1500,o=[p],m=DM[0],l=0,g=function(){var u=r()||1e-9;return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*r())};
+  for(var i=1;i<=NT;i++){if(--l<=0){m=DM[Math.floor(r()*DM.length)];l=m[2]||(12+Math.floor(r()*70))}
+    var v=m[1]+g()*m[0];if(m[3]&&r()<.06)v+=(r()<.5?-1:1)*(.03+r()*.06);p=Math.max(50,p*(1+Math.max(-.15,Math.min(.15,v))));o.push(p)}return o}
+function mkbot(p,c){var r=mkr('b'+c),cash=1e5,pos=null,o=[cash];
+  for(var i=1;i<=NT;i++){var q=pos?pos.d*pos.s*(p[i]/pos.e-1):0;if(pos&&q<=-pos.m){pos=null;q=0}
+    if(i%18==0&&i>=30){var mo=p[i]/p[i-30]-1,w=mo>.02?1:mo<-.02?-1:0;if(r()<.2)w=r()<.5?1:-1;
+      if(pos&&w!==pos.d){cash+=pos.m+q;pos=null;q=0}
+      if(!pos&&w&&cash>100){pos={d:w,m:cash,s:cash*2,e:p[i]};cash=0;q=0}}
+    o.push(cash+(pos?pos.m+q:0))}return o}
+function dq(){return D.pos?D.pos.d*D.pos.s*(dp[D.i]/D.pos.e-1):0}
+function dEq(){return D.cash+(D.pos?D.pos.m+dq():0)}
+function rc(){var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
+function dStart(c,mode){D={c:c,mode:mode,i:0,cash:1e5,pos:null,end:0};dp=mkpath(c);db=mkbot(dp,c);
+  $('dstart').hidden=true;$('dplay').hidden=false;$('dres').textContent='';$('dfr').hidden=true;$('dback').hidden=true;$('dc').textContent=c;
+  clearInterval(dtm);dtm=setInterval(dTick,110)}
+function dOpen(d){if(!D||D.end||D.pos||D.cash<100)return;D.pos={d:d,m:D.cash,s:D.cash*dlev,e:dp[D.i]};D.cash=0}
+function dClose(){if(!D||!D.pos)return;D.cash+=Math.max(0,D.pos.m+dq());D.pos=null}
+function dEnd(){
+  clearInterval(dtm);dClose();D.end=1;var me=Math.round(dEq()),bt=Math.round(db[NT]),w=me>bt;
+  $('dres').textContent='You '+f(me)+' vs Bot '+f(bt)+'\n'+(me===bt?'Draw.':w?'You win! 🏆':'The bot wins this one.')+'\nYour result code: '+D.c+'-'+me;
+  if(D.mode==='bot'){if(w)bal+=10000;log('duel','Duel vs bot '+(w?'won':'lost')+' ('+f(me)+' vs '+f(bt)+')',w?10000:0)}
+  else{$('dfr').hidden=false;log('duel','Friend duel '+D.c+': '+f(me),0)}
+  D.me=me;$('dback').hidden=false;dUi()}
+function dUi(){var i=D.i,e=dEq();$('dt').textContent=Math.max(0,Math.ceil((NT-i)*.11))+'s';$('dy').textContent=f(e);$('db').textContent=f(db[i]);
+  $('dl').disabled=$('ds').disabled=!!D.pos||D.end;$('dcl').disabled=!D.pos||D.end;
+  $('dpos').textContent=D.pos?(D.pos.d>0?'LONG ':'SHORT ')+dlev+'x · profit/loss '+f(dq()):(D.end?'':'No position. Pick long or short.');
+  var cs=[],a,x=dp.slice(0,i+1);for(var j=0;j<x.length;j+=6){a=x.slice(j,j+7);cs.push({o:a[0],c:a[a.length-1],h:Math.max.apply(0,a),l:Math.min.apply(0,a)})}
+  cs=cs.slice(-36);var hi=-1e9,lo=1e9;cs.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l)});var pd=(hi-lo)*.08+5;hi+=pd;lo-=pd;
+  var Y=function(v){return 10+(hi-v)/(hi-lo)*260};dx.clearRect(0,0,360,280);
+  cs.forEach(function(c,k){var cx=k*10+5,col=c.c>=c.o?css('--up'):css('--dn');dx.strokeStyle=dx.fillStyle=col;dx.lineWidth=1.5;dx.beginPath();dx.moveTo(cx,Y(c.h));dx.lineTo(cx,Y(c.l));dx.stroke();var y1=Y(c.o),y2=Y(c.c);dx.fillRect(cx-3.5,Math.min(y1,y2),7,Math.max(2,Math.abs(y1-y2)))});
+  if(D.pos){dx.setLineDash([5,4]);dx.strokeStyle=css('--ac');var ye=Math.max(12,Math.min(268,Y(D.pos.e)));dx.beginPath();dx.moveTo(0,ye);dx.lineTo(360,ye);dx.stroke();dx.setLineDash([])}}
+function dTick(){if(paused||!D||D.end)return;D.i++;if(D.pos&&dq()<=-D.pos.m){D.pos=null}if(D.i>=NT)dEnd();else dUi()}
+var dcv=$('dcv'),dx=dcv.getContext('2d'),dpr2=Math.min(window.devicePixelRatio||1,3);dcv.width=360*dpr2;dcv.height=280*dpr2;dx.scale(dpr2,dpr2);
+DL.forEach(function(x){var b=document.createElement('button');b.textContent=x+'x';b.dataset.v=x;b.onclick=function(){dlev=x;[].forEach.call($('dlv').children,function(k){k.className=+k.dataset.v===dlev?'on':''})};b.className=x===dlev?'on':'';$('dlv').appendChild(b)});
+$('dl').onclick=function(){dOpen(1)};$('ds').onclick=function(){dOpen(-1)};$('dcl').onclick=dClose;
+$('dbot').onclick=function(){dStart(rc(),'bot')};
+$('dnew').onclick=function(){dStart(rc(),'friend')};
+$('dgo').onclick=function(){var c=$('dcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){$('dmsg').textContent='Enter the code your friend sent you.';return}dStart(c,'friend')};
+$('dback').onclick=function(){$('dplay').hidden=true;$('dstart').hidden=false;$('dmsg').textContent=''};
+$('dcmp').onclick=function(){var q=$('dopp').value.trim().toUpperCase().split('-'),sc=+q[1];
+  if(q[0]!==D.c||!isFinite(sc)){$('dres').textContent+='\nThat code is from a different duel. Both of you must play code '+D.c+'.';return}
+  $('dres').textContent+='\nYou '+f(D.me)+' vs Friend '+f(sc)+': '+(D.me>sc?'you win! 🏆':D.me<sc?'your friend wins.':'draw.')};
+var paused=false,inV=false,lastLb=0,loaded=false,PRODUCT='balance_10m',CREDIT=10000000;
+function setTheme(t){if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}
+function lbSubmit(){
+  if(!inV||Date.now()-lastLb<21000)return;lastLb=Date.now();
+  try{Vatar.submitScore(Math.max(0,Math.floor(bal+(pos?pos.margin:0)))).catch(function(){})}catch(e){}
+}
+$('lbr').onclick=function(){
+  if(!inV)return;$('lbl').textContent='Loading…';
+  Vatar.leaderboard().then(function(r){
+    var el=$('lbl');el.textContent='';
+    r.top.slice(0,10).forEach(function(x){var d=document.createElement('div');d.className='tx';
+      var a=document.createElement('div');a.className='l';a.textContent='#'+x.rank+' '+x.name;
+      var b=document.createElement('div');b.className='a';b.textContent=f(x.score);d.appendChild(a);d.appendChild(b);el.appendChild(d)});
+    if(r.me){var m=document.createElement('p');m.className='hint';m.textContent='Your place: '+r.me.label+' with '+f(r.me.score);el.appendChild(m)}
+    if(!r.top.length)el.textContent='No scores yet. Close a trade to get on the board.';
+  }).catch(function(){$('lbl').textContent='Could not load the leaderboard.'});
+};
+/* shop */
+function shopMsg(t){$('smsg').textContent=t}
+function claim(p){
+  if(pos)closePos();
+  return wchain.then(function(){return api('claim',{purchaseId:p.purchaseId})}).then(function(j){
+    if(j.state){apply(j.state);ui();renderHist();shopMsg('✅ '+f(CREDIT)+' added to your balance. Thank you!')}
+    else shopMsg('Could not confirm that purchase yet. Reopen the game and it will retry.')
+  }).catch(function(){shopMsg('Could not reach the server. Reopen the game and it will retry.')});
+}
+$('buy').onclick=function(){
+  if(!inV||guest)return shopMsg('Buying works inside the Vatar app, once your progress is connected.');
+  $('buy').disabled=true;
+  Vatar.purchase(PRODUCT).then(claim).catch(function(e){if(!e||e.code!=='cancelled')shopMsg('The payment did not go through.')}).then(function(){$('buy').disabled=false});
+};
+/* tutorial */
+var TP=[
+['Welcome to Wild Market','This is a trading simulator. You trade a made-up market with PLAY MONEY.\n\n• You start with ₦100,000.\n• It is not real money. You can never withdraw or cash out anything.\n• Your goal: grow your balance and climb the leaderboard.\n\nThis quick tutorial takes one minute.'],
+['Reading the chart','The chart shows candles, one per few seconds.\n\n🟩 Green candle: the price went UP during that time.\n🟥 Red candle: the price went DOWN.\n\nThe thin line is the highest and lowest price it touched. The dashed line is the price right now. The big number above the chart is the current price, and the word at the top right is the market’s mood.\n\nThis market moves slowly, so be patient and watch before you act.'],
+['Long and Short','You make money by guessing where the price goes.\n\n▲ LONG: you think the price will RISE. You win if it goes up.\n▼ SHORT: you think the price will FALL. You win if it goes down.\n\nExample: you put ₦10,000 in and go LONG at 1x. The price rises 10%. You earn ₦1,000. If it falls 10%, you lose ₦1,000.'],
+['Leverage (the risky part)','Leverage multiplies your win AND your loss.\n\nExample with ₦10,000 and 10x: the price rises 10% and you earn ₦10,000. The price falls 10% and you lose everything you put in. That is called LIQUIDATION.\n\nThe LIQ line on the chart shows where you would be wiped out. Higher leverage puts it closer to the price. Beginners should stay at 1x to 5x.'],
+['How to place a trade','1. Pick a leverage (1x to 100x).\n2. Type how much naira to put in, or tap 25%, 50% or 100% of your balance.\n3. Tap LONG or SHORT.\n4. Watch your Profit/Loss at the top of the screen.\n5. Tap CLOSE ALL POSITIONS to lock in the win or stop the loss.\n\nYou can hold one trade at a time. Your total balance, position and profit/loss are always shown at the top.'],
+['Market moods','The market switches between moods at random:\n\n• Calm: barely moves.\n• Steady rise / Steady drop: slow, smooth trends.\n• Pumping / Dumping: faster moves with bumps.\n• Sudden rise / drop: quick big jumps.\n• Choppy and Chaos: wild with no direction.\n• Steady + spikes: a slow trend with surprise jumps.\n\nBelow the chart a signal box shows the last minute’s move and a LONG, SHORT or WAIT hint. It is only a hint, because the mood can flip any time.'],
+['Safe habits','• Do not put your whole balance in one trade.\n• Use low leverage until you understand the swings.\n• Take profit often. Moods change.\n• When the chart is Choppy or Chaos, waiting is a good move.\n• A liquidation loses the amount you put in, never more.\n\nYour History tab lists every trade, your total profit/loss and your win rate.'],
+['Trading duels','Open the Duel tab for a 60-second face-off.\n\n• Both sides get the same market and ₦100,000 of duel cash.\n• Duel the bot: beat it and you win ₦10,000 play money.\n• Challenge a friend: share your six-letter code. Your friend plays the same code, then you swap result codes and tap Compare to see who won.'],
+['Saving, shop and leaderboard','• Your progress saves on our server, tied to your Vatar account, so it is there next time.\n• The Leaderboard card in History ranks everyone’s balance.\n• The Shop tab sells ₦10,000,000 of play money for ₦100 real money. It is optional, it is only play money, and it cannot be withdrawn.\n\nYou can reopen this tutorial any time from History, with How to play. Good luck!']];
+var tpi=0;
+function showTut(){tpi=0;$('tutb').hidden=false;rTut()}
+function rTut(){var p=TP[tpi];$('tpg').textContent='Step '+(tpi+1)+' of '+TP.length;$('ttl').textContent=p[0];$('tbd').textContent=p[1];$('tbk').disabled=tpi===0;$('tnx').textContent=tpi===TP.length-1?'START PLAYING':'Next'}
+$('tbk').onclick=function(){if(tpi>0){tpi--;rTut()}};
+$('tnx').onclick=function(){if(tpi<TP.length-1){tpi++;rTut();return}$('tutb').hidden=true;if(!tut){tut=1;save()}};
+$('how').onclick=showTut;
+/* start */
+function start(st){if(loaded)return;loaded=true;boot(st)}
+if(window.Vatar){
+  Vatar.init().then(function(r){
+    inV=true;sess=r.session;sessAt=Date.now();setTheme(r.theme);
+    $('who').textContent='🎮 Play money only. No real money is paid out. Hi '+r.player.name+'!';$('lbc').hidden=false;
+    Vatar.onTheme(setTheme);Vatar.onPause(function(){paused=true});Vatar.onResume(function(){paused=false});Vatar.onPurchase(claim);
+    return api('state',{}).then(function(j){
+      if(!j||j.error||j.bal==null)throw 0;
+      guest=false;start(j);
+      Vatar.purchases().then(function(l){l.forEach(claim)}).catch(function(){});
+    });
+  }).catch(function(){
+    guest=true;$('who').textContent='⚠️ Could not reach the server, so progress will not be saved this time.';start(null)});
+}else{guest=true;$('who').textContent='🎮 Play money only. Open this game inside Vatar to save your progress.';start(null)}
+</script>
+</body>
+</html>
